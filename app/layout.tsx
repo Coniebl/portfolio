@@ -7,7 +7,7 @@ const metaDescription = `${profile.fullName} is a BS Computer Engineering studen
 
 export const metadata: Metadata = {
   metadataBase: new URL(profile.siteUrl),
-  title: metaTitle,
+  title: profile.displayName,
   description: metaDescription,
   keywords: [
     "Conie Lariego",
