@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
+  capstoneProject,
   certificates,
   navItems,
   profile,
@@ -26,7 +27,7 @@ const ArrowUpRight = ({ size = 18, className }: IconProps) => (
     <path
       d="M7 17 17 7M8 7h9v9"
       stroke="currentColor"
-      strokeWidth="1.7"
+      strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
     />
@@ -44,7 +45,7 @@ const ArrowDown = ({ size = 18 }: IconProps) => (
     <path
       d="M12 5v14m-6-6 6 6 6-6"
       stroke="currentColor"
-      strokeWidth="1.7"
+      strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
     />
@@ -381,19 +382,25 @@ export default function Home() {
     (typeof projectData)[number] | null
   >(null);
   const [activeCertificate, setActiveCertificate] = useState(0);
+  const [certificatePage, setCertificatePage] = useState(0);
   const [trainingSlide, setTrainingSlide] = useState(0);
   const [activeService, setActiveService] = useState<number | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [carouselPaused, setCarouselPaused] = useState(false);
+  const [trainingsInView, setTrainingsInView] = useState(false);
   const [activePhotoBySlide, setActivePhotoBySlide] = useState<
     Record<number, number>
   >({});
   const [lightbox, setLightbox] = useState<{
     title: string;
+    titles?: string[];
+    subtitles?: string[];
     images: string[];
     index: number;
   } | null>(null);
   const certificateDragStart = useRef<number | null>(null);
+  const certificateShowcaseRef = useRef<HTMLDivElement | null>(null);
+  const trainingCarouselRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const saved = localStorage.getItem("portfolio-theme") as
@@ -465,7 +472,41 @@ export default function Home() {
   }, [selectedProject]);
 
   useEffect(() => {
-    if (carouselPaused || lightbox) return;
+    const certEl = certificateShowcaseRef.current;
+    const trainEl = trainingCarouselRef.current;
+    let wasCertVisible = false;
+    let wasTrainVisible = false;
+
+    const sectionObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.target === certEl) {
+            if (entry.isIntersecting && !wasCertVisible) {
+              setCertificatePage(0);
+              setActiveCertificate(0);
+            }
+            wasCertVisible = entry.isIntersecting;
+          }
+          if (entry.target === trainEl) {
+            if (entry.isIntersecting && !wasTrainVisible) {
+              setTrainingSlide(0);
+              setActivePhotoBySlide({});
+            }
+            wasTrainVisible = entry.isIntersecting;
+            setTrainingsInView(entry.isIntersecting);
+          }
+        });
+      },
+      { threshold: 0.15 },
+    );
+
+    if (certEl) sectionObserver.observe(certEl);
+    if (trainEl) sectionObserver.observe(trainEl);
+    return () => sectionObserver.disconnect();
+  }, [selectedProject]);
+
+  useEffect(() => {
+    if (!trainingsInView || carouselPaused || lightbox) return;
     const currentSlidePhotos = trainingSlides[trainingSlide]?.images.length ?? 1;
     if (currentSlidePhotos <= 1) return;
     const flipTimer = window.setInterval(() => {
@@ -475,15 +516,19 @@ export default function Home() {
       }));
     }, 2800);
     return () => window.clearInterval(flipTimer);
-  }, [carouselPaused, lightbox, trainingSlide]);
+  }, [trainingsInView, carouselPaused, lightbox, trainingSlide]);
 
   useEffect(() => {
-    if (carouselPaused || lightbox) return;
+    if (!trainingsInView || carouselPaused || lightbox) return;
     const timer = window.setInterval(() => {
-      setTrainingSlide((current) => (current + 1) % trainingSlides.length);
+      setTrainingSlide((current) => {
+        const next = (current + 1) % trainingSlides.length;
+        setActivePhotoBySlide((prev) => ({ ...prev, [next]: 0 }));
+        return next;
+      });
     }, 11500);
     return () => window.clearInterval(timer);
-  }, [carouselPaused, lightbox]);
+  }, [trainingsInView, carouselPaused, lightbox]);
 
   useEffect(() => {
     if (!lightbox) return;
@@ -518,21 +563,44 @@ export default function Home() {
   };
 
   const changeSlide = (direction: number) => {
-    setTrainingSlide(
-      (current) =>
-        (current + direction + trainingSlides.length) % trainingSlides.length,
-    );
+    setTrainingSlide((current) => {
+      const next =
+        (current + direction + trainingSlides.length) % trainingSlides.length;
+      setActivePhotoBySlide((prev) => ({ ...prev, [next]: 0 }));
+      return next;
+    });
+  };
+
+  const CERTIFICATES_PER_PAGE = 4;
+  const totalCertificatePages = Math.ceil(
+    certificates.length / CERTIFICATES_PER_PAGE,
+  );
+  const certificateStart = certificatePage * CERTIFICATES_PER_PAGE;
+  const visibleCertificates = certificates.slice(
+    certificateStart,
+    certificateStart + CERTIFICATES_PER_PAGE,
+  );
+
+  const goToCertificatePage = (page: number) => {
+    const nextPage =
+      ((page % totalCertificatePages) + totalCertificatePages) %
+      totalCertificatePages;
+    setCertificatePage(nextPage);
+    setActiveCertificate(nextPage * CERTIFICATES_PER_PAGE);
   };
 
   const finishCertificateFlick = (clientX: number) => {
     if (certificateDragStart.current === null) return;
     const distance = clientX - certificateDragStart.current;
     if (Math.abs(distance) > 35) {
-      setActiveCertificate((current) =>
-        distance < 0
-          ? (current + 1) % certificates.length
-          : (current - 1 + certificates.length) % certificates.length,
-      );
+      setActiveCertificate((current) => {
+        const next =
+          distance < 0
+            ? (current + 1) % certificates.length
+            : (current - 1 + certificates.length) % certificates.length;
+        setCertificatePage(Math.floor(next / CERTIFICATES_PER_PAGE));
+        return next;
+      });
     }
     certificateDragStart.current = null;
   };
@@ -874,12 +942,64 @@ export default function Home() {
           </div>
 
           <div className="recognition-row scroll-reveal" data-reveal>
-            {profile.recognitions.map((item) => (
-              <div className="recognition-card" key={item.title}>
-                <strong>{item.title}</strong>
-                <small>{item.detail}</small>
-              </div>
-            ))}
+            {profile.recognitions.map((item) => {
+              const recognitionsWithImages = profile.recognitions.filter(
+                (rec): rec is typeof rec & { image: string } =>
+                  Boolean(rec.image),
+              );
+              const imgIdx = item.image
+                ? recognitionsWithImages.findIndex(
+                    (rec) => rec.image === item.image,
+                  )
+                : -1;
+              return (
+                <div className="recognition-item" key={item.title}>
+                  {item.image && (
+                    <div className="recognition-popover" aria-hidden="true">
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        style={
+                          item.imagePosition
+                            ? { objectPosition: item.imagePosition }
+                            : undefined
+                        }
+                      />
+                      <span>{item.title} · Click to expand</span>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    className="recognition-card"
+                    onClick={() => {
+                      if (item.image && imgIdx >= 0) {
+                        setLightbox({
+                          title: item.title,
+                          titles: recognitionsWithImages.map(
+                            (rec) => rec.title,
+                          ),
+                          subtitles: recognitionsWithImages.map(
+                            (rec) => rec.detail,
+                          ),
+                          images: recognitionsWithImages.map(
+                            (rec) => rec.image,
+                          ),
+                          index: imgIdx,
+                        });
+                      }
+                    }}
+                    aria-label={
+                      item.image
+                        ? `View photo for ${item.title}`
+                        : item.title
+                    }
+                  >
+                    <strong>{item.title}</strong>
+                    <small>{item.detail}</small>
+                  </button>
+                </div>
+              );
+            })}
           </div>
         </section>
 
@@ -1066,6 +1186,88 @@ export default function Home() {
               </button>
             ))}
           </div>
+          <div className="capstone-spotlight scroll-reveal" data-reveal>
+            <div className="capstone-copy">
+              <div className="capstone-badges">
+                <span className="capstone-status">
+                  <i aria-hidden="true" />
+                  {capstoneProject.status}
+                </span>
+                <span className="capstone-period">
+                  {capstoneProject.period} · {capstoneProject.role}
+                </span>
+              </div>
+              <h3>{capstoneProject.title}</h3>
+              <p className="capstone-subtitle">{capstoneProject.subtitle}</p>
+              <p className="capstone-desc">{capstoneProject.description}</p>
+              <ul className="capstone-highlights">
+                {capstoneProject.highlights.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+              <div className="tag-row">
+                {capstoneProject.tags.map((tag) => (
+                  <span key={tag}>{tag}</span>
+                ))}
+              </div>
+            </div>
+
+            <div className="capstone-gallery">
+              {capstoneProject.photos.map((slot, slotIdx) => {
+                const uploadedPhotos = capstoneProject.photos.filter(
+                  (p): p is typeof p & { src: string } => Boolean(p.src),
+                );
+                const imgIdx = slot.src
+                  ? uploadedPhotos.findIndex((p) => p.src === slot.src)
+                  : -1;
+                return slot.src ? (
+                  <button
+                    key={slot.index}
+                    type="button"
+                    className={`capstone-slot has-photo${slotIdx === 0 ? " featured" : ""}`}
+                    onClick={() => {
+                      if (imgIdx >= 0) {
+                        setLightbox({
+                          title: `${capstoneProject.title} — ${slot.label}`,
+                          titles: uploadedPhotos.map(
+                            (p) => `${capstoneProject.title} — ${p.label}`,
+                          ),
+                          subtitles: uploadedPhotos.map((p) => p.caption),
+                          images: uploadedPhotos.map((p) => p.src),
+                          index: imgIdx,
+                        });
+                      }
+                    }}
+                    aria-label={`Expand ${slot.label}`}
+                  >
+                    <img
+                      src={slot.src}
+                      alt={slot.label}
+                      style={
+                        slot.position
+                          ? { objectPosition: slot.position }
+                          : undefined
+                      }
+                    />
+                    <span className="capstone-slot-caption">
+                      {slot.index} · {slot.label}
+                    </span>
+                  </button>
+                ) : (
+                  <div
+                    key={slot.index}
+                    className={`capstone-slot is-placeholder${slotIdx === 0 ? " featured" : ""}`}
+                  >
+                    <span className="capstone-slot-index">{slot.index}</span>
+                    <strong>{slot.label}</strong>
+                    <small>{slot.caption}</small>
+                    <em>Photo coming soon</em>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="projects-more scroll-reveal" data-reveal>
             {profile.links.github ? (
               <a
@@ -1091,7 +1293,11 @@ export default function Home() {
               <em>Always evolving.</em>
             </h2>
           </div>
-          <div className="certificate-showcase scroll-reveal" data-reveal>
+          <div
+            ref={certificateShowcaseRef}
+            className="certificate-showcase scroll-reveal"
+            data-reveal
+          >
             <div
               className="certificate-fan"
               aria-label="Certificate preview. Flick left or right to browse."
@@ -1104,69 +1310,153 @@ export default function Home() {
                 certificateDragStart.current = null;
               }}
             >
-              {certificates.map((certificate, index) => (
-                <button
-                  key={certificate.title}
-                  className={
-                    activeCertificate === index
-                      ? "certificate-paper active"
-                      : "certificate-paper"
-                  }
-                  style={{ "--card-index": index } as CSSProperties}
-                  onPointerDown={() => setActiveCertificate(index)}
-                  onClick={() => setActiveCertificate(index)}
-                  aria-label={`Show ${certificate.title}`}
-                  aria-pressed={activeCertificate === index}
-                >
-                  <img src="/conie-lariego-logo.png" alt="" />
-                  <span>Certificate of completion</span>
-                  <strong>{certificate.title}</strong>
-                  <small>{certificate.year} · Conie Lariego</small>
-                </button>
-              ))}
+              {visibleCertificates.map((certificate, localIndex) => {
+                const globalIndex = certificateStart + localIndex;
+                const spread =
+                  visibleCertificates.length > 1
+                    ? (localIndex / (visibleCertificates.length - 1)) * 2 - 1
+                    : 0;
+                const isActive = activeCertificate === globalIndex;
+                return (
+                  <button
+                    key={certificate.title}
+                    className={`certificate-paper${certificate.image ? " has-image" : ""}${isActive ? " active" : ""}`}
+                    style={
+                      {
+                        "--card-index": localIndex,
+                        "--fan-x": `${-50 + spread * 16}%`,
+                        "--fan-rot": `${spread * 12}deg`,
+                        zIndex: isActive ? 20 : localIndex + 1,
+                      } as CSSProperties
+                    }
+                    onPointerDown={() => setActiveCertificate(globalIndex)}
+                    onClick={() => {
+                      if (isActive && certificate.image) {
+                        const certsWithImages = certificates.filter(
+                          (item): item is typeof item & { image: string } =>
+                            Boolean(item.image),
+                        );
+                        const imgIdx = certsWithImages.findIndex(
+                          (item) => item.image === certificate.image,
+                        );
+                        if (imgIdx >= 0) {
+                          setLightbox({
+                            title: certificate.title,
+                            titles: certsWithImages.map((item) => item.title),
+                            subtitles: certsWithImages.map(
+                              (item) => `${item.issuer} · ${item.year}`,
+                            ),
+                            images: certsWithImages.map((item) => item.image),
+                            index: imgIdx,
+                          });
+                        }
+                      } else {
+                        setActiveCertificate(globalIndex);
+                      }
+                    }}
+                    aria-label={
+                      isActive && certificate.image
+                        ? `Enlarge ${certificate.title}`
+                        : `Show ${certificate.title}`
+                    }
+                    aria-pressed={isActive}
+                  >
+                    {certificate.image ? (
+                      <img
+                        src={certificate.image}
+                        alt={certificate.title}
+                        className="certificate-photo"
+                      />
+                    ) : (
+                      <>
+                        <img src="/conie-lariego-logo.png" alt="" />
+                        <span>Certificate of completion</span>
+                        <strong>{certificate.title}</strong>
+                        <small>{certificate.year} · Conie Lariego</small>
+                      </>
+                    )}
+                  </button>
+                );
+              })}
             </div>
             <div className="certificate-list">
-              {certificates.map((certificate, index) => (
-                <div
-                  key={certificate.title}
-                  className={
-                    activeCertificate === index
-                      ? "certificate-row active"
-                      : "certificate-row"
-                  }
-                >
-                  <button
-                    className={activeCertificate === index ? "active" : ""}
-                    onMouseEnter={() => setActiveCertificate(index)}
-                    onFocus={() => setActiveCertificate(index)}
-                    onClick={() => setActiveCertificate(index)}
+              {visibleCertificates.map((certificate, localIndex) => {
+                const globalIndex = certificateStart + localIndex;
+                return (
+                  <div
+                    key={certificate.title}
+                    className={
+                      activeCertificate === globalIndex
+                        ? "certificate-row active"
+                        : "certificate-row"
+                    }
                   >
-                    <span>0{index + 1}</span>
-                    <div>
-                      <strong>{certificate.title}</strong>
-                      <small>{certificate.summary}</small>
-                      <small className="certificate-issuer">
-                        {certificate.issuer}
-                      </small>
-                    </div>
-                    <em>{certificate.year}</em>
-                  </button>
-                  {certificate.credentialUrl && (
-                    <a
-                      className="certificate-verify"
-                      href={certificate.credentialUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                    <button
+                      className={
+                        activeCertificate === globalIndex ? "active" : ""
+                      }
+                      onMouseEnter={() => setActiveCertificate(globalIndex)}
+                      onFocus={() => setActiveCertificate(globalIndex)}
+                      onClick={() => setActiveCertificate(globalIndex)}
                     >
-                      Verify credential <ArrowUpRight size={13} />
-                    </a>
-                  )}
+                      <span>{String(globalIndex + 1).padStart(2, "0")}</span>
+                      <div>
+                        <strong>{certificate.title}</strong>
+                        <small>{certificate.summary}</small>
+                        <small className="certificate-issuer">
+                          {certificate.issuer}
+                        </small>
+                      </div>
+                      <em>{certificate.year}</em>
+                    </button>
+                    {certificate.credentialUrl && (
+                      <a
+                        className="certificate-verify"
+                        href={certificate.credentialUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Verify credential <ArrowUpRight size={13} />
+                      </a>
+                    )}
+                  </div>
+                );
+              })}
+              {totalCertificatePages > 1 && (
+                <div className="certificate-pagination">
+                  <span className="certificate-range">
+                    {String(certificateStart + 1).padStart(2, "0")}–
+                    {String(
+                      certificateStart + visibleCertificates.length,
+                    ).padStart(2, "0")}{" "}
+                    of {String(certificates.length).padStart(2, "0")}
+                  </span>
+                  <div className="carousel-controls">
+                    <button
+                      type="button"
+                      onClick={() => goToCertificatePage(certificatePage - 1)}
+                      aria-label="Previous certificates"
+                    >
+                      &larr;
+                    </button>
+                    <span>
+                      0{certificatePage + 1} / 0{totalCertificatePages}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => goToCertificatePage(certificatePage + 1)}
+                      aria-label="Next certificates"
+                    >
+                      &rarr;
+                    </button>
+                  </div>
                 </div>
-              ))}
+              )}
             </div>
           </div>
 
           <div
+            ref={trainingCarouselRef}
             className="training-carousel scroll-reveal"
             data-reveal
             onMouseEnter={() => setCarouselPaused(true)}
@@ -1175,24 +1465,6 @@ export default function Home() {
             <div className="carousel-heading">
               <div>
                 <h3>Workshops, events &amp; training</h3>
-              </div>
-              <div className="carousel-controls">
-                <button
-                  onClick={() => changeSlide(-1)}
-                  aria-label="Previous training"
-                >
-                  ←
-                </button>
-                <span>
-                  {String(trainingSlide + 1).padStart(2, "0")} /{" "}
-                  {String(trainingSlides.length).padStart(2, "0")}
-                </span>
-                <button
-                  onClick={() => changeSlide(1)}
-                  aria-label="Next training"
-                >
-                  →
-                </button>
               </div>
             </div>
             <div className="carousel-window">
@@ -1313,26 +1585,65 @@ export default function Home() {
                 })}
               </div>
             </div>
-            <div className="carousel-dots">
-              {trainingSlides.map((slide, index) => (
+            <div className="carousel-footer">
+              <div className="carousel-dots">
+                {trainingSlides.map((slide, index) => (
+                  <button
+                    key={slide.title}
+                    className={trainingSlide === index ? "active" : ""}
+                    onClick={() => setTrainingSlide(index)}
+                    aria-label={`Show ${slide.title}`}
+                  />
+                ))}
+              </div>
+              <div className="carousel-controls">
                 <button
-                  key={slide.title}
-                  className={trainingSlide === index ? "active" : ""}
-                  onClick={() => setTrainingSlide(index)}
-                  aria-label={`Show ${slide.title}`}
-                />
-              ))}
+                  type="button"
+                  onClick={() => changeSlide(-1)}
+                  aria-label="Previous training"
+                >
+                  ←
+                </button>
+                <span>
+                  {String(trainingSlide + 1).padStart(2, "0")} /{" "}
+                  {String(trainingSlides.length).padStart(2, "0")}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => changeSlide(1)}
+                  aria-label="Next training"
+                >
+                  →
+                </button>
+              </div>
             </div>
           </div>
         </section>
       </main>
 
-      {lightbox && (
+      {lightbox && (() => {
+        const currentSrc = lightbox.images[lightbox.index];
+        const matchedRec = profile.recognitions.find(
+          (rec) => rec.image === currentSrc,
+        );
+        const matchedCert = certificates.find(
+          (cert) => cert.image === currentSrc,
+        );
+        const activeLightboxTitle =
+          lightbox.titles?.[lightbox.index] ??
+          matchedRec?.title ??
+          matchedCert?.title ??
+          lightbox.title;
+        const activeLightboxSubtitle =
+          lightbox.subtitles?.[lightbox.index] ??
+          matchedRec?.detail ??
+          (matchedCert ? `${matchedCert.issuer} · ${matchedCert.year}` : undefined);
+        return (
         <div
           className="lightbox-overlay"
           role="dialog"
           aria-modal="true"
-          aria-label={`${lightbox.title} photo gallery`}
+          aria-label={`${activeLightboxTitle} photo gallery`}
           onClick={() => setLightbox(null)}
         >
           <div
@@ -1341,7 +1652,8 @@ export default function Home() {
           >
             <div className="lightbox-header">
               <div>
-                <strong>{lightbox.title}</strong>
+                <strong>{activeLightboxTitle}</strong>
+                {activeLightboxSubtitle && <p>{activeLightboxSubtitle}</p>}
                 <span>
                   {lightbox.index + 1} / {lightbox.images.length}
                 </span>
@@ -1379,7 +1691,7 @@ export default function Home() {
               )}
               <img
                 src={lightbox.images[lightbox.index]}
-                alt={`${lightbox.title} — photo ${lightbox.index + 1}`}
+                alt={`${activeLightboxTitle} — photo ${lightbox.index + 1}`}
               />
               {lightbox.images.length > 1 && (
                 <button
@@ -1403,7 +1715,8 @@ export default function Home() {
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       <footer>
         <div className="footer-intro scroll-reveal" data-reveal>

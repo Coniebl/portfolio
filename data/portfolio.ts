@@ -18,7 +18,12 @@ export interface Profile {
   aboutLead: string;
   aboutParagraphs: string[];
   stats: { value: string; lines: [string, string] }[];
-  recognitions: { title: string; detail: string }[];
+  recognitions: {
+    title: string;
+    detail: string;
+    image?: string;
+    imagePosition?: string;
+  }[];
   links: SocialLinks;
 }
 
@@ -92,13 +97,35 @@ export interface TrainingItem {
   images: TrainingPhoto[];
 }
 
+export interface CapstonePhotoSlot {
+  index: string;
+  label: string;
+  caption: string;
+  /** Optional photo path (e.g. "/projects/semilator-ui.jpg"). Leave undefined to show placeholder. */
+  src?: string;
+  /** Optional CSS object-position for thumbnail framing (e.g. "center 78%"). */
+  position?: string;
+}
+
+export interface CapstoneProject {
+  status: string;
+  period: string;
+  title: string;
+  subtitle: string;
+  role: string;
+  description: string;
+  highlights: string[];
+  tags: string[];
+  photos: CapstonePhotoSlot[];
+}
+
 export const navItems = [
   { id: "home", label: "Home" },
   { id: "about", label: "Get to know me" },
   { id: "experience", label: "Experience" },
   { id: "services", label: "What I do" },
   { id: "projects", label: "Projects" },
-  { id: "trainings", label: "Trainings" },
+  { id: "trainings", label: "Achievements" },
 ] as const;
 
 export const profile: Profile = {
@@ -122,22 +149,27 @@ export const profile: Profile = {
   ],
   stats: [
     { value: "10+", lines: ["Projects", "completed"] },
-    { value: "4", lines: ["Professional", "certifications"] },
+    { value: "8+", lines: ["Certifications", "& awards"] },
     { value: "4th", lines: ["Year level", "BS CpE"] },
   ],
   recognitions: [
     {
       title: "Consistent Dean’s Lister",
       detail: "Academic excellence in BS Computer Engineering",
+      image: "/recognitions/deans-lister.jpg",
+      imagePosition: "center 40%",
     },
     {
       title: "DOST Scholar",
       detail: "National STEM merit scholarship recipient",
+      image: "/recognitions/dost-scholar.jpg",
+      imagePosition: "center 78%",
     },
     {
       title: "Student Leader",
-      // TODO: Replace with specific student organization name
       detail: "Collaborative campus & tech leadership",
+      image: "/recognitions/student-leader.jpg",
+      imagePosition: "center 75%",
     },
   ],
   links: {
@@ -151,7 +183,7 @@ export const profile: Profile = {
 
 export const timelineItems: TimelineItem[] = [
   {
-    period: "2022 – Present",
+    period: "2023 – Present",
     category: "Education",
     title: "B.S. in Computer Engineering",
     organization: "Cebu Technological University – Danao Campus",
@@ -175,9 +207,21 @@ export const timelineItems: TimelineItem[] = [
     isPlaceholder: true,
   },
   {
+    period: "Jun 2026 – Aug 2026",
+    category: "Experience",
+    title: "Full-Stack Developer Intern",
+    organization: "Lifewood Data Technology",
+    location: "Cebu, Philippines",
+    highlights: [
+      "Co-developed LifeLeads, an AI-driven web CRM that aggregates 1,000+ localized leads and automates lead generation workflows with a centralized dashboard.",
+      "Led Figma UI/UX redesigns and modernized an internal HRIS into a role-based platform with global settings, payroll management, and an employee self-service portal.",
+      "Built a Python and Google Colab AI agent integrated with WhatsApp to automate HR email scraping, department segregation, candidate filtering, and application tracking.",
+      "Transformed raw client datasets into strategic project plans and interactive Power BI visualizations for actionable insights.",
+    ],
+  },
+  {
     period: "2025 – 2026",
     category: "Experience",
-    // TODO: Update with OJT / Internship, Capstone, or Freelance role details
     title: "Full-Stack Developer & QA Contributor (Projects / Capstone)",
     organization: "Independent & Academic Engineering Projects",
     location: "Cebu, Philippines",
@@ -185,7 +229,6 @@ export const timelineItems: TimelineItem[] = [
       "Designed and shipped responsive React, Next.js, and Node.js applications backed by MySQL and Supabase.",
       "Applied structured QA testing (cross-browser, responsive, keyboard accessibility) and Power BI reporting workflows.",
     ],
-    isPlaceholder: true,
   },
 ];
 
@@ -258,59 +301,58 @@ export const services: ServiceItem[] = [
 export const projectData: ProjectItem[] = [
   {
     index: "01",
-    slug: "metube",
-    title: "MeTube",
-    type: "Full-stack platform",
-    text: "A responsive video sharing experience with structured content discovery, account flows, and a distraction-free viewing interface.",
-    tags: ["React", "Node.js", "MySQL", "REST API"],
-    year: "2025",
+    slug: "bookandgo",
+    title: "Book&Go",
+    type: "Event management platform",
+    text: "A Cebu community event discovery and registration platform with sign-in-free booking, instant QR ticket passes, and a dedicated staff check-in portal.",
+    tags: ["Next.js", "TypeScript", "Tailwind CSS", "REST API"],
+    year: "2026",
     role: "Full-stack developer",
-    // TODO: Add screenshot at public/projects/metube.png and set image: "/projects/metube.png"
-    image: undefined,
-    // TODO: Add liveUrl and githubUrl when ready
-    liveUrl: "",
-    githubUrl: "",
+    logo: "/projects/bookandgo-logo.png",
+    image: "/projects/bookandgo-preview.png",
+    liveUrl: "https://event-management-two-rust.vercel.app/",
+    githubUrl: "https://github.com/Coniebl/EventManagement",
     caseStudy: {
-      headline: "Streamlining video discovery and creator account workflows.",
+      headline: "Frictionless event discovery, sign-in-free registration, and instant QR check-in.",
       challenge:
-        "Video platforms often overwhelm viewers with cluttered layouts and sluggish navigation across mobile and desktop viewports.",
+        "Community tech meetups and workshops often lose attendees to clunky account-creation gates and slow manual check-in lists at the door.",
       solution:
-        "Built a full-stack video sharing web application with modular React components, Node.js API endpoints, and a relational database schema for users, videos, and discovery feeds.",
+        "Built a full-stack Next.js event management platform where guests can browse upcoming Cebu events, reserve a free spot in seconds without signing up, retrieve their QR pass anytime, and check in seamlessly via a protected staff portal.",
       highlights: [
-        "Implemented user authentication, profile views, and structured content browsing.",
-        "Designed a responsive media player layout with clean visual hierarchy across screen sizes.",
-        "Structured RESTful endpoints and database queries for predictable state updates.",
+        "Implemented public event discovery with live venue/event search, capacity progress bars, and Cebu local time (UTC+8) scheduling.",
+        "Built sign-in-free attendee registration that generates instant QR tickets with quick ticket-code lookup.",
+        "Created a protected organizer and staff portal for managing events, viewing registrations, and scanning QR passes at the door.",
       ],
       outcome:
-        "Delivered a cohesive end-to-end full-stack platform demonstrating clean API integration, state management, and responsive UI craft.",
+        "Delivered a fast, responsive event platform with dark/light theming that removes registration friction for attendees while streamlining door operations for organizers.",
     },
   },
   {
     index: "02",
-    slug: "bookease",
-    title: "BookEase",
-    type: "Hotel booking system",
-    text: "An intuitive reservation platform that simplifies room discovery, availability checks, and end-to-end booking management.",
-    tags: ["Next.js", "TypeScript", "Supabase", "Tailwind CSS"],
-    year: "2024",
-    role: "Product designer & full-stack developer",
-    // TODO: Add screenshot at public/projects/bookease.png
-    image: undefined,
-    liveUrl: "",
-    githubUrl: "",
+    slug: "lifeleads",
+    title: "LifeLeads",
+    type: "Lead generation automation",
+    text: "An automated lead generation and client tracking platform that streamlines discovering, qualifying, and monitoring potential clients for the company.",
+    tags: ["Next.js", "TypeScript", "Tailwind CSS", "Automation"],
+    year: "2026",
+    role: "Full-stack developer",
+    logo: "/projects/lifeleads-logo.png",
+    image: "/projects/lifeleads-preview.png",
+    liveUrl: "https://life-leads-eta.vercel.app/",
+    githubUrl: "https://github.com/Coniebl/LifeLeads",
     caseStudy: {
-      headline: "Making hotel room search and booking management effortless.",
+      headline: "Automating the company’s lead generation and client pipeline from discovery to conversion.",
       challenge:
-        "Traditional booking forms create friction with multi-step guesswork around room availability, pricing clarity, and booking confirmations.",
+        "Manually sourcing, organizing, and following up with potential clients across scattered spreadsheets slows down outreach and causes promising leads to slip through the cracks.",
       solution:
-        "Designed and engineered an intuitive reservation workflow featuring clear room comparisons, date-based availability filtering, and streamlined reservation tracking.",
+        "Engineered a protected full-stack workspace that automates the company’s lead generation for potential clients—centralizing prospect capture, client record management, and conversion tracking in one cohesive platform.",
       highlights: [
-        "Mapped user journeys in Figma before translating them into reusable UI components.",
-        "Built availability filtering and reservation state handling to prevent double-booking edge cases.",
-        "Verified responsive layouts and form validation across mobile and desktop viewports.",
+        "Automated lead generation workflows to continuously surface and organize potential clients for the company.",
+        "Implemented secure, authenticated workspace access to protect client records and real-time lead activity.",
+        "Designed clean, data-driven monitoring views to support strategic conversion and seamless client onboarding.",
       ],
       outcome:
-        "Reduced booking flow complexity into a clear, guided experience suitable for both guests and property managers.",
+        "Replaced repetitive manual prospecting with an automated lead generation system that lets the team focus on building relationships and converting high-value leads.",
     },
   },
   {
@@ -341,44 +383,147 @@ export const projectData: ProjectItem[] = [
         "Produced a fast, accessible frontend experience focused on readability, visual warmth, and clean component architecture.",
     },
   },
+  {
+    index: "04",
+    slug: "bookease",
+    title: "BookEase",
+    type: "Hotel booking system",
+    text: "An intuitive reservation platform that simplifies room discovery, availability checks, and end-to-end booking management.",
+    tags: ["Next.js", "TypeScript", "Supabase", "Tailwind CSS"],
+    year: "2024",
+    role: "Product designer & full-stack developer",
+    logo: "/projects/bookease-logo.png",
+    image: "/projects/bookease-preview.png",
+    liveUrl: "https://coniebl.github.io/Bookease/",
+    githubUrl: "https://github.com/Coniebl/Bookease",
+    caseStudy: {
+      headline: "Making hotel room search and booking management effortless.",
+      challenge:
+        "Traditional booking forms create friction with multi-step guesswork around room availability, pricing clarity, and booking confirmations.",
+      solution:
+        "Designed and engineered an intuitive reservation workflow featuring clear room comparisons, date-based availability filtering, and streamlined reservation tracking.",
+      highlights: [
+        "Mapped user journeys in Figma before translating them into reusable UI components.",
+        "Built availability filtering and reservation state handling to prevent double-booking edge cases.",
+        "Verified responsive layouts and form validation across mobile and desktop viewports.",
+      ],
+      outcome:
+        "Reduced booking flow complexity into a clear, guided experience suitable for both guests and property managers.",
+    },
+  },
 ];
+
+export const capstoneProject: CapstoneProject = {
+  status: "Ongoing Capstone",
+  period: "Jan 2026 – Present",
+  title: "Semilator",
+  subtitle: "Computer Vision & IoT Commercial Ecosystem",
+  role: "Co-Developer & Researcher",
+  description:
+    "An ongoing BS Computer Engineering capstone building an automated fingerling-counting machine powered by edge computer vision, seamlessly paired with a cross-platform mobile companion app and product portal.",
+  highlights: [
+    "Engineered the core real-time fingerling tracking system on a Raspberry Pi using YOLOv8 machine learning models.",
+    "Built end-to-end hardware-software integration connecting the physical automation machine to a cross-platform mobile application.",
+    "Collaborated on physical product design, form factor, and a responsive landing page serving as the mobile app download portal.",
+  ],
+  tags: ["Raspberry Pi", "YOLOv8", "Computer Vision", "IoT", "Mobile App"],
+  photos: [
+    {
+      index: "01",
+      label: "Kiosk & App Interface",
+      caption: "Semilator touch interface with camera & dataset testing mode",
+      src: "/projects/semilator-ui.jpg",
+      position: "center 50%",
+    },
+    {
+      index: "02",
+      label: "Hardware Prototype",
+      caption: "Physical acrylic enclosure, fingerling channels, and live test rig",
+      src: "/projects/semilator-prototype.jpg",
+      position: "center 78%",
+    },
+    {
+      index: "03",
+      label: "3D CAD & Camera Layout",
+      caption: "Internal overhead camera field-of-view and multi-lane chute design",
+      src: "/projects/semilator-cad.jpg",
+      position: "center 50%",
+    },
+  ],
+};
 
 export const certificates: CertificateItem[] = [
   {
+    year: "2024",
+    title: "Programming Java NC III",
+    issuer: "Call Center Academy · TESDA (240 Hours)",
+    summary:
+      "TESDA-accredited training covering object-oriented analysis, design, Java application development, and workplace quality standards.",
+    credentialUrl: "",
+    image: "/certificates/java-nc3.jpg",
+  },
+  {
+    year: "2026",
+    title: "Introduction to Cybersecurity",
+    issuer: "Cisco Networking Academy",
+    summary:
+      "Foundational certification in cyber threat awareness, network defense principles, online privacy, and protecting digital systems.",
+    credentialUrl: "",
+    image: "/certificates/cisco-cybersecurity.jpg",
+  },
+  {
+    year: "2026",
+    title: "AI Empowerment for Communities",
+    issuer: "VJAL Institute · Apeejay Stya University",
+    summary:
+      "Completed the Artificial Intelligence for Communities Workshop focused on practical AI applications and community empowerment.",
+    credentialUrl: "",
+    image: "/certificates/vjal-ai.jpg",
+  },
+  {
+    year: "2026",
+    title: "Fabsiklaban Competition · DESIGN NEXT 2026",
+    issuer: "FabLab UP Cebu · DTI & Design Week Philippines",
+    summary:
+      "Developed and presented an innovation prototype during FAB10: FabLab UP Cebu’s 10th Anniversary Celebration.",
+    credentialUrl: "",
+    image: "/certificates/fabsiklaban-2026.jpg",
+  },
+  {
+    year: "2022",
+    title: "SURGE 2022 Engineering Symposium",
+    issuer: "UP Engineering Society · 4 Sessions Attended",
+    summary:
+      "Active participation across four sessions of SURGE 2022: Bringing Engineering to the Filipino Youth.",
+    credentialUrl: "",
+    image: "/certificates/surge-2022.jpg",
+  },
+  {
+    year: "2026",
+    title: "DOST Scholars’ Leadership Training",
+    issuer: "DOST SA CTU & DOST SA UP Cebu · DOST Region 7",
+    summary:
+      "Completed collaborative leadership training for DOST scholars from CTU and UP Cebu at the DOST Region 7 S&T Complex.",
+    credentialUrl: "",
+    image: "/certificates/dost-leadership-2026.jpg",
+  },
+  {
     year: "2025",
-    title: "Full-Stack Web Development",
-    // TODO: Replace with exact issuing organization (e.g., freeCodeCamp, Meta / Coursera, DICT, Zuitt)
-    issuer: "Issuing organization · Update in data/portfolio.ts",
-    summary: "End-to-end web application development & practical projects",
+    title: "Resource Speaker · Campus Journalism Seminar-Workshop",
+    issuer: "B. Durano Integrated School · DepEd Cebu",
+    summary:
+      "Recognized as guest speaker for the Sports Writing session, mentoring student journalists on clear, engaging storytelling.",
     credentialUrl: "",
-    image: undefined,
+    image: "/certificates/speaker-journalism-2025.jpg",
   },
   {
-    year: "2024",
-    title: "Data Analytics Fundamentals",
-    // TODO: Replace with exact issuing organization
-    issuer: "Issuing organization · Update in data/portfolio.ts",
-    summary: "Data processing, Power BI visualization & analytical insights",
+    year: "2025",
+    title: "AMBIT: Campus Journalism Seminar-Workshop",
+    issuer: "The Working Hand · CTU–Danao Campus",
+    summary:
+      "Participated in an annual campus journalism seminar-workshop strengthening editorial communication and collaborative publication skills.",
     credentialUrl: "",
-    image: undefined,
-  },
-  {
-    year: "2024",
-    title: "Quality Assurance Essentials",
-    // TODO: Replace with exact issuing organization
-    issuer: "Issuing organization · Update in data/portfolio.ts",
-    summary: "Software testing principles, bug reporting & quality workflows",
-    credentialUrl: "",
-    image: undefined,
-  },
-  {
-    year: "2024",
-    title: "Responsive Web Development",
-    // TODO: Replace with exact issuing organization
-    issuer: "Issuing organization · Update in data/portfolio.ts",
-    summary: "Mobile-first layout engineering & accessible interface design",
-    credentialUrl: "",
-    image: undefined,
+    image: "/certificates/ambit-iv-2025.jpg",
   },
 ];
 
@@ -430,10 +575,10 @@ export const trainingSlides: TrainingItem[] = [
   },
   {
     title: "AMBIT",
-    organizer: "Tech & Engineering Event",
+    organizer: "The Working Hand · Annual Campus Journalism Seminar-Workshop",
     year: "2025",
     description:
-      "Engaged in hands-on learning, technical discussions, and peer collaboration across emerging engineering and technology topics.",
+      "Participated in an annual campus journalism seminar-workshop at CTU–Danao Campus, sharpening editorial writing, news storytelling, and collaborative publication skills alongside fellow campus journalists.",
     images: [
       { src: "/trainings/ambit-1.jpg", position: "center 42%" },
       { src: "/trainings/ambit-2.jpg", position: "center 38%" },
