@@ -8,8 +8,8 @@ It showcases featured web applications (**Book&Go**, **LifeLeads**, **RecipeBook
 
 ## Live Links
 
-- **Live Deployed Website (Vercel):** [https://your-portfolio-url.vercel.app] (https://portfolio-one-pink-62.vercel.app/)
-- **GitHub Repository:** [https://github.com/Coniebl/portfolio](https://github.com/Coniebl/portfolio)
+- **Live Deployed Website (Vercel):** (https://portfolio-one-pink-62.vercel.app/)
+- **GitHub Repository:** (https://github.com/Coniebl/portfolio)
 
 ---
 
