@@ -386,6 +386,17 @@ export default function Home() {
   const [trainingSlide, setTrainingSlide] = useState(0);
   const [activeService, setActiveService] = useState<number | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
+  const [contactForm, setContactForm] = useState({
+    name: "",
+    email: "",
+    message: "",
+  });
+  const [contactStatus, setContactStatus] = useState<
+    "idle" | "folding" | "morphing" | "flying" | "sent"
+  >("idle");
+  const [contactSenderName, setContactSenderName] = useState("");
+  const contactTimersRef = useRef<number[]>([]);
   const [carouselPaused, setCarouselPaused] = useState(false);
   const [trainingsInView, setTrainingsInView] = useState(false);
   const [activePhotoBySlide, setActivePhotoBySlide] = useState<
@@ -556,6 +567,56 @@ export default function Home() {
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
   }, [lightbox]);
+
+  const clearContactTimers = () => {
+    contactTimersRef.current.forEach((id) => window.clearTimeout(id));
+    contactTimersRef.current = [];
+  };
+
+  const closeContactModal = () => {
+    clearContactTimers();
+    setContactOpen(false);
+  };
+
+  useEffect(() => {
+    if (!contactOpen) return;
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeContactModal();
+    };
+    window.addEventListener("keydown", handleEsc);
+    return () => window.removeEventListener("keydown", handleEsc);
+  }, [contactOpen]);
+
+  useEffect(() => () => clearContactTimers(), []);
+
+  const openContactModal = () => {
+    clearContactTimers();
+    setContactStatus("idle");
+    setContactOpen(true);
+  };
+
+  const handleContactSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (contactStatus !== "idle") return;
+    const trimmedName = contactForm.name.trim();
+    setContactSenderName(trimmedName || "there");
+    setContactForm({ name: "", email: "", message: "" });
+    setContactStatus("sent");
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    clearContactTimers();
+    const t1 = window.setTimeout(() => setContactStatus("folding"), 1500);
+    const t2 = window.setTimeout(() => setContactStatus("morphing"), 2350);
+    const t3 = window.setTimeout(() => setContactStatus("flying"), 3150);
+    const t4 = window.setTimeout(() => {
+      setContactOpen(false);
+      setContactStatus("idle");
+    }, 4500);
+    contactTimersRef.current = [t1, t2, t3, t4];
+  };
 
   const goTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -1718,6 +1779,179 @@ export default function Home() {
         );
       })()}
 
+      {contactOpen && (
+        <div
+          className={`contact-modal-overlay${
+            contactStatus !== "idle" && contactStatus !== "sent"
+              ? ` is-sending phase-${contactStatus}`
+              : ""
+          }`}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="contact-modal-title"
+          onClick={closeContactModal}
+        >
+          {/* Full-screen origami envelope -> paper plane -> sparkle flight layer */}
+          {contactStatus !== "idle" && contactStatus !== "sent" && (
+            <div
+              className={`fullscreen-flight-layer phase-${contactStatus}`}
+              role="status"
+              aria-live="polite"
+            >
+              <div className="origami-envelope">
+                <div className="env-letter">
+                  <i />
+                  <i />
+                  <i />
+                </div>
+                <div className="env-back" />
+                <div className="env-flap" />
+                <div className="env-front" />
+                <span className="env-seal">✦</span>
+              </div>
+
+              <svg
+                className="origami-plane"
+                viewBox="0 0 120 90"
+                fill="none"
+                aria-hidden="true"
+              >
+                <polygon
+                  points="8,46 112,12 44,56"
+                  className="plane-wing-top"
+                />
+                <polygon
+                  points="44,56 112,12 66,78"
+                  className="plane-wing-bottom"
+                />
+                <polygon
+                  points="44,56 54,74 66,64"
+                  className="plane-fold-shadow"
+                />
+                <line
+                  x1="44"
+                  y1="56"
+                  x2="112"
+                  y2="12"
+                  className="plane-crease"
+                />
+              </svg>
+
+              <div className="sparkle-trail" aria-hidden="true">
+                <span className="sparkle s1">✦</span>
+                <span className="sparkle s2">✧</span>
+                <span className="sparkle s3">✦</span>
+                <span className="sparkle s4">•</span>
+                <span className="sparkle s5">✦</span>
+                <span className="sparkle s6">✧</span>
+                <span className="sparkle s7">✦</span>
+                <span className="sparkle s8">•</span>
+                <span className="sparkle s9">✦</span>
+                <span className="sparkle s10">✧</span>
+                <span className="sparkle s11">✦</span>
+                <span className="sparkle s12">•</span>
+                <span className="sparkle s13">✦</span>
+                <span className="sparkle s14">✧</span>
+              </div>
+            </div>
+          )}
+
+          <div
+            className={`contact-modal${
+              contactStatus !== "idle" && contactStatus !== "sent"
+                ? ` is-folding-away phase-${contactStatus}`
+                : ""
+            }`}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="contact-modal-header">
+              <div>
+                <span className="contact-modal-eyebrow">Get in touch</span>
+                <h3 id="contact-modal-title">Start a conversation</h3>
+              </div>
+              <button
+                type="button"
+                className="lightbox-close"
+                onClick={closeContactModal}
+                aria-label="Close contact form"
+              >
+                <CloseIcon size={18} />
+              </button>
+            </div>
+
+            {contactStatus !== "idle" ? (
+              <div className="contact-success-alert" role="status">
+                <div className="contact-success-icon" aria-hidden="true">
+                  <CheckIcon size={18} />
+                </div>
+                <strong>Message sent successfully!</strong>
+                <p>
+                  Thank you, {contactSenderName}. Your message has been received
+                  — I’ll get back to you soon.
+                </p>
+              </div>
+            ) : (
+              <form className="contact-form" onSubmit={handleContactSubmit}>
+                <label className="contact-field">
+                  <span>Name</span>
+                  <input
+                    type="text"
+                    name="name"
+                    required
+                    placeholder="Your full name"
+                    value={contactForm.name}
+                    onChange={(event) =>
+                      setContactForm((prev) => ({
+                        ...prev,
+                        name: event.target.value,
+                      }))
+                    }
+                  />
+                </label>
+                <label className="contact-field">
+                  <span>Email</span>
+                  <input
+                    type="email"
+                    name="email"
+                    required
+                    placeholder="you@example.com"
+                    value={contactForm.email}
+                    onChange={(event) =>
+                      setContactForm((prev) => ({
+                        ...prev,
+                        email: event.target.value,
+                      }))
+                    }
+                  />
+                </label>
+                <label className="contact-field">
+                  <span>Message</span>
+                  <textarea
+                    name="message"
+                    rows={4}
+                    required
+                    placeholder="Tell me about your project, role, or idea..."
+                    value={contactForm.message}
+                    onChange={(event) =>
+                      setContactForm((prev) => ({
+                        ...prev,
+                        message: event.target.value,
+                      }))
+                    }
+                  />
+                </label>
+                <div className="contact-form-footer">
+                  <small>Or email directly: {profile.links.email}</small>
+                  <button type="submit" className="primary-button">
+                    Send message <ArrowUpRight size={15} />
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+
       <footer>
         <div className="footer-intro scroll-reveal" data-reveal>
           <p className="footer-availability">{profile.availability}</p>
@@ -1728,12 +1962,13 @@ export default function Home() {
           </h2>
         </div>
         <div className="footer-contact">
-          <a
+          <button
+            type="button"
             className="contact-link"
-            href={`mailto:${profile.links.email}`}
+            onClick={openContactModal}
           >
             Start a conversation <ArrowUpRight size={20} />
-          </a>
+          </button>
           <div className="footer-email-row">
             <span>{profile.links.email}</span>
             <button

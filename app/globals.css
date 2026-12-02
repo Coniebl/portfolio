@@ -2808,6 +2808,486 @@ footer {
   text-transform: uppercase;
 }
 
+/* Contact Form Modal */
+.contact-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  padding: 20px;
+  background: rgba(14, 13, 11, 0.72);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+}
+
+.contact-modal {
+  width: min(500px, 100%);
+  padding: clamp(22px, 3.2vw, 32px);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.35);
+}
+
+.contact-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.contact-modal-eyebrow {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--gold);
+  font: 600 9.5px/1 "Manrope", sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.contact-modal-header h3 {
+  margin: 0;
+  color: var(--ink);
+  font: 400 28px/1.1 "Cormorant Garamond", Georgia, serif;
+}
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.contact-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.contact-field span {
+  color: var(--muted);
+  font: 600 10px/1 "Manrope", sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.contact-field input,
+.contact-field textarea {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: 400 13px/1.5 "Manrope", sans-serif;
+  outline: none;
+  resize: vertical;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.contact-field input:focus,
+.contact-field textarea:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 16%, transparent);
+}
+
+.contact-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.contact-form-footer small {
+  color: var(--muted);
+  font: 400 11px/1.4 "Manrope", sans-serif;
+}
+
+.contact-success-alert {
+  margin-top: 20px;
+  padding: 22px 18px;
+  border: 1px solid color-mix(in srgb, var(--gold) 60%, var(--line));
+  background: var(--surface);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  animation: contactSuccessReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes contactSuccessReveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Full-Screen Form -> Envelope -> Paper Plane -> Sparkle Flight */
+.contact-modal.is-folding-away {
+  pointer-events: none;
+  transform-origin: center center;
+  animation: formFoldIntoEnvelope 0.48s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes formFoldIntoEnvelope {
+  0% {
+    opacity: 1;
+    transform: perspective(1000px) scale(1) rotateX(0deg);
+  }
+  55% {
+    opacity: 0.75;
+    transform: perspective(1000px) scale(0.42, 0.28) rotateX(34deg);
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(1000px) scale(0.28, 0.18) rotateX(55deg);
+  }
+}
+
+.fullscreen-flight-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  overflow: visible;
+  perspective: 1000px;
+}
+
+/* 1. Envelope emerging directly from the folding form */
+.origami-envelope {
+  position: relative;
+  width: 210px;
+  height: 140px;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+  animation: envelopeAppear 0.48s 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+  box-shadow: 0 26px 56px rgba(0, 0, 0, 0.34);
+}
+
+.env-back {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--surface-2) 82%, var(--gold) 18%);
+  border: 1.5px solid var(--gold);
+  z-index: 1;
+}
+
+.env-letter {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: 12px;
+  height: 110px;
+  padding: 18px 20px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  z-index: 2;
+  animation: letterTuckIn 0.56s 0.16s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.env-letter i {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ink) 28%, transparent);
+}
+
+.env-letter i:nth-child(2) {
+  width: 78%;
+}
+
+.env-letter i:nth-child(3) {
+  width: 54%;
+}
+
+.env-front {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background:
+    linear-gradient(33deg, var(--surface) 49.5%, transparent 50.5%) left bottom / 51% 100% no-repeat,
+    linear-gradient(-33deg, var(--surface) 49.5%, transparent 50.5%) right bottom / 51% 100% no-repeat;
+  border-bottom: 1.5px solid var(--gold);
+  border-left: 1.5px solid var(--gold);
+  border-right: 1.5px solid var(--gold);
+}
+
+.env-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 84px;
+  z-index: 4;
+  transform-origin: top center;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: color-mix(in srgb, var(--surface) 72%, var(--gold) 28%);
+  border-top: 1.5px solid var(--gold);
+  animation: flapClose 0.45s 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.env-seal {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  z-index: 5;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--bg);
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%) scale(0);
+  animation: sealPop 0.28s 0.56s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes envelopeAppear {
+  from {
+    opacity: 0;
+    transform: scale(1.36, 0.9) rotateX(26deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotateX(0deg);
+  }
+}
+
+@keyframes letterTuckIn {
+  0% {
+    transform: translateY(-48px) scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(8px) scale(0.94);
+    opacity: 0.92;
+  }
+}
+
+@keyframes flapClose {
+  from {
+    transform: rotateX(165deg);
+  }
+  to {
+    transform: rotateX(0deg);
+  }
+}
+
+@keyframes sealPop {
+  from {
+    transform: translate(-50%, -50%) scale(0);
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* 2. Single-Paper Fold: Envelope Creases Away -> Plane Unfolds Smoothly */
+.phase-morphing .origami-envelope {
+  animation: envelopeFoldOut 0.36s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+}
+
+.phase-flying .origami-envelope {
+  display: none;
+}
+
+@keyframes envelopeFoldOut {
+  0% {
+    opacity: 1;
+    transform: rotateY(0deg) rotateZ(0deg) scale(1);
+  }
+  65% {
+    opacity: 0.85;
+    transform: rotateY(68deg) rotateZ(-10deg) scale(0.9, 0.62);
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+    transform: rotateY(90deg) rotateZ(-16deg) scale(0.75, 0.35);
+  }
+}
+
+.origami-plane {
+  position: absolute;
+  width: 196px;
+  height: 146px;
+  opacity: 0;
+  will-change: transform, opacity;
+  transform: rotateY(-88deg) rotateZ(14deg) scale(0.78);
+  filter: drop-shadow(0 16px 32px color-mix(in srgb, var(--gold) 36%, transparent));
+  pointer-events: none;
+}
+
+.plane-wing-top {
+  fill: var(--bg);
+  stroke: var(--gold);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+
+.plane-wing-bottom {
+  fill: color-mix(in srgb, var(--surface) 70%, var(--gold) 30%);
+  stroke: var(--gold);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+
+.plane-fold-shadow {
+  fill: color-mix(in srgb, var(--gold) 65%, var(--ink) 35%);
+  stroke: var(--gold);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.plane-crease {
+  stroke: var(--gold);
+  stroke-width: 1.8;
+}
+
+.phase-morphing .origami-plane {
+  animation: planeUnfoldIn 0.48s 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes planeUnfoldIn {
+  0% {
+    opacity: 0;
+    transform: rotateY(-88deg) rotateZ(14deg) scale(0.76);
+  }
+  30% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 1;
+    transform: rotateY(10deg) rotateZ(-6deg) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateY(0deg) rotateZ(-3deg) scale(1);
+  }
+}
+
+/* 3. Smooth Aerodynamic Paper Plane Flight Across the Screen */
+.phase-flying .origami-plane {
+  opacity: 1;
+  animation: planeFlyAcrossScreen 1.3s cubic-bezier(0.22, 0.04, 0.18, 1) forwards;
+}
+
+@keyframes planeFlyAcrossScreen {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateZ(-3deg) rotateX(0deg) scale(1);
+  }
+  18% {
+    opacity: 1;
+    transform: translate3d(-44px, 24px, 0) rotateZ(-11deg) rotateX(12deg) scale(1.05);
+  }
+  48% {
+    opacity: 1;
+    transform: translate3d(18vw, -15vh, 0) rotateZ(-18deg) rotateX(-8deg) scale(0.9);
+  }
+  78% {
+    opacity: 0.92;
+    transform: translate3d(44vw, -39vh, 0) rotateZ(-24deg) rotateX(6deg) scale(0.54);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(64vw, -58vh, 0) rotateZ(-28deg) rotateX(0deg) scale(0.2);
+  }
+}
+
+/* 4. Full-Screen Sparkling Stardust Trail */
+.sparkle-trail {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sparkle {
+  position: absolute;
+  color: var(--gold);
+  opacity: 0;
+  font-size: 16px;
+  line-height: 1;
+  text-shadow: 0 0 14px color-mix(in srgb, var(--gold) 85%, transparent);
+}
+
+.phase-flying .sparkle {
+  animation: sparkleBurst 1s ease-out forwards;
+}
+
+.sparkle.s1 { left: 48%; top: 52%; font-size: 18px; animation-delay: 0.08s; }
+.sparkle.s2 { left: 52%; top: 47%; font-size: 13px; animation-delay: 0.14s; }
+.sparkle.s3 { left: 56%; top: 43%; font-size: 20px; animation-delay: 0.20s; }
+.sparkle.s4 { left: 53%; top: 53%; font-size: 12px; animation-delay: 0.24s; }
+.sparkle.s5 { left: 61%; top: 38%; font-size: 17px; animation-delay: 0.28s; }
+.sparkle.s6 { left: 66%; top: 33%; font-size: 14px; animation-delay: 0.34s; }
+.sparkle.s7 { left: 70%; top: 28%; font-size: 21px; animation-delay: 0.40s; }
+.sparkle.s8 { left: 63%; top: 42%; font-size: 12px; animation-delay: 0.36s; }
+.sparkle.s9 { left: 75%; top: 23%; font-size: 18px; animation-delay: 0.46s; }
+.sparkle.s10 { left: 79%; top: 18%; font-size: 13px; animation-delay: 0.52s; }
+.sparkle.s11 { left: 84%; top: 13%; font-size: 20px; animation-delay: 0.58s; }
+.sparkle.s12 { left: 73%; top: 31%; font-size: 12px; animation-delay: 0.50s; }
+.sparkle.s13 { left: 89%; top: 8%; font-size: 17px; animation-delay: 0.64s; }
+.sparkle.s14 { left: 81%; top: 22%; font-size: 14px; animation-delay: 0.60s; }
+
+@keyframes sparkleBurst {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg) translate(0, 0);
+  }
+  28% {
+    opacity: 1;
+    transform: scale(1.3) rotate(35deg) translate(-8px, 6px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(110deg) translate(-28px, 24px);
+  }
+}
+
+.contact-success-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid var(--gold);
+  color: var(--gold);
+  display: grid;
+  place-items: center;
+}
+
+.contact-success-alert strong {
+  color: var(--ink);
+  font: 500 22px/1.15 "Cormorant Garamond", Georgia, serif;
+}
+
+.contact-success-alert p {
+  margin: 0;
+  max-width: 340px;
+  color: var(--muted);
+  font: 400 12.5px/1.55 "Manrope", sans-serif;
+}
+
+.contact-success-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
 .footer-contact {
   align-self: end;
   display: flex;
@@ -2820,6 +3300,10 @@ footer {
   align-self: flex-end;
   display: flex;
   align-items: center;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--gold);
+  padding: 0 0 10px;
   gap: 16px;
   padding: 10px 0;
   border-bottom: 1px solid var(--gold);
